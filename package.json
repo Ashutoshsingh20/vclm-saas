@@ -1,0 +1,27 @@
+{
+  "name": "vclm-saas",
+  "version": "1.0.0",
+  "description": "Vendor Contract Lifecycle Manager - Enterprise SaaS Platform",
+  "main": "server/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "server": "node server/index.js",
+    "client": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "jsonwebtoken": "^9.0.2",
+    "bcryptjs": "^2.4.3",
+    "uuid": "^9.0.1",
+    "date-fns": "^3.6.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "vite": "^5.2.10",
+    "concurrently": "^8.2.2"
+  }
+}

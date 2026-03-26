@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VCLM - Vendor Contract Lifecycle Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --secondary: #8b5cf6;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --dark: #1e293b;
+      --light: #f8fafc;
+      --border: #e2e8f0;
+      --text: #334155;
+      --text-light: #64748b;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 280px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 2rem 1.5rem;
+      box-shadow: 4px 0 20px rgba(0,0,0,0.1);
+      position: fixed;
+      height: 100vh;
+      overflow-y: auto;
+      transition: transform 0.3s ease;
+    }
+
+    .logo {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+
+    .nav-menu {
+      list-style: none;
+    }
+
+    .nav-item {
+      margin-bottom: 0.5rem;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.875rem 1rem;
+      color: var(--text);
+      text-decoration: none;
+      border-radius: 10px;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      transform: translateX(4px);
+    }
+
+    .nav-icon {
+      font-size: 1.25rem;
+    }
+
+    .main-content {
+      margin-left: 280px;
+      flex: 1;
+      padding: 2rem;
+    }
+
+    .header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 1.5rem 2rem;
+      border-radius: 16px;
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    .header-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .user-avatar {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 1.75rem;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    }
+
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .stat-label {
+      color: var(--text-light);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .stat-value {
+      font-size: 2.25rem;
+      font-weight: 800;
+      color: var(--dark);
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-change {
+      font-size: 0.875rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .stat-change.positive {
+      color: var(--success);
+    }
+
+    .stat-change.negative {
+      color: var(--danger);
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    .card-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .contract-list {
+      list-style: none;
+    }
+
+    .contract-item {
+      padding: 1.25rem;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .contract-item:hover {
+      border-color: var(--primary);
+      transform: translateX(4px);
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15);
+    }
+
+    .contract-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .contract-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--dark);
+    }
+
+    .contract-status {
+      padding: 0.375rem 0.875rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .status-active {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+    }
+
+    .status-expiring {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--warning);
+    }
+
+    .contract-meta {
+      display: flex;
+      gap: 1.5rem;
+      color: var(--text-light);
+      font-size: 0.875rem;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
+
+    .btn {
+      padding: 0.875rem 1.75rem;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 0.9375rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+    }
+
+    .notification-item {
+      padding: 1rem;
+      border-left: 4px solid var(--primary);
+      background: var(--light);
+      border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+
+    .notification-title {
+      font-weight: 600;
+      color: var(--dark);
+      margin-bottom: 0.25rem;
+    }
+
+    .notification-time {
+      font-size: 0.8125rem;
+      color: var(--text-light);
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .stat-card,
+    .card {
+      animation: fadeInUp 0.6s ease-out;
+    }
+
+    .stat-card:nth-child(1) { animation-delay: 0.1s; }
+    .stat-card:nth-child(2) { animation-delay: 0.2s; }
+    .stat-card:nth-child(3) { animation-delay: 0.3s; }
+    .stat-card:nth-child(4) { animation-delay: 0.4s; }
+
+    @media (max-width: 1024px) {
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+
+      .main-content {
+        margin-left: 0;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">V</div>
+        VCLM
+      </div>
+      <ul class="nav-menu">
+        <li class="nav-item">
+          <a href="#" class="nav-link active">
+            <span class="nav-icon">📊</span>
+            Dashboard
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <span class="nav-icon">📄</span>
+            Contracts
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <span class="nav-icon">🏢</span>
+            Vendors
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <span class="nav-icon">📈</span>
+            Analytics
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <span class="nav-icon">🔔</span>
+            Notifications
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <span class="nav-icon">⚙️</span>
+            Settings
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <header class="header">
+        <h1 class="header-title">Dashboard Overview</h1>
+        <div class="user-info">
+          <div class="user-avatar">AS</div>
+          <div>
+            <div style="font-weight: 600; color: var(--dark);">Ashutosh Singh</div>
+            <div style="font-size: 0.875rem; color: var(--text-light);">Admin</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Total Contracts</span>
+            <div class="stat-icon" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+              📄
+            </div>
+          </div>
+          <div class="stat-value">127</div>
+          <div class="stat-change positive">
+            <span>↑ 12%</span>
+            <span style="color: var(--text-light);">vs last month</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Active Vendors</span>
+            <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb, #f5576c);">
+              🏢
+            </div>
+          </div>
+          <div class="stat-value">43</div>
+          <div class="stat-change positive">
+            <span>↑ 8%</span>
+            <span style="color: var(--text-light);">vs last month</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Contract Value</span>
+            <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">
+              💰
+            </div>
+          </div>
+          <div class="stat-value">$2.4M</div>
+          <div class="stat-change positive">
+            <span>↑ 23%</span>
+            <span style="color: var(--text-light);">vs last quarter</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Expiring Soon</span>
+            <div class="stat-icon" style="background: linear-gradient(135deg, #fa709a, #fee140);">
+              ⚠️
+            </div>
+          </div>
+          <div class="stat-value">18</div>
+          <div class="stat-change negative">
+            <span>↑ 6</span>
+            <span style="color: var(--text-light);">this month</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-grid">
+        <div class="card">
+          <h2 class="card-title">
+            📄 Recent Contracts
+          </h2>
+          <ul class="contract-list">
+            <li class="contract-item">
+              <div class="contract-header">
+                <div class="contract-title">AWS Infrastructure Services</div>
+                <span class="contract-status status-active">Active</span>
+              </div>
+              <div class="contract-meta">
+                <div class="meta-item">
+                  <span>📅</span>
+                  <span>Expires: Dec 31, 2026</span>
+                </div>
+                <div class="meta-item">
+                  <span>💵</span>
+                  <span>$450,000</span>
+                </div>
+                <div class="meta-item">
+                  <span>🏢</span>
+                  <span>Amazon Web Services</span>
+                </div>
+              </div>
+            </li>
+
+            <li class="contract-item">
+              <div class="contract-header">
+                <div class="contract-title">Microsoft 365 Enterprise License</div>
+                <span class="contract-status status-expiring">Expiring Soon</span>
+              </div>
+              <div class="contract-meta">
+                <div class="meta-item">
+                  <span>📅</span>
+                  <span>Expires: Apr 15, 2026</span>
+                </div>
+                <div class="meta-item">
+                  <span>💵</span>
+                  <span>$120,000</span>
+                </div>
+                <div class="meta-item">
+                  <span>🏢</span>
+                  <span>Microsoft Corporation</span>
+                </div>
+              </div>
+            </li>
+
+            <li class="contract-item">
+              <div class="contract-header">
+                <div class="contract-title">Salesforce CRM Platform</div>
+                <span class="contract-status status-active">Active</span>
+              </div>
+              <div class="contract-meta">
+                <div class="meta-item">
+                  <span>📅</span>
+                  <span>Expires: Sep 20, 2026</span>
+                </div>
+                <div class="meta-item">
+                  <span>💵</span>
+                  <span>$280,000</span>
+                </div>
+                <div class="meta-item">
+                  <span>🏢</span>
+                  <span>Salesforce Inc.</span>
+                </div>
+              </div>
+            </li>
+          </ul>
+          <button class="btn btn-primary">
+            ➕ Add New Contract
+          </button>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">
+            🔔 Notifications
+          </h2>
+          <div class="notification-item">
+            <div class="notification-title">Contract Renewal Due</div>
+            <div class="notification-time">Microsoft 365 expires in 20 days</div>
+          </div>
+          <div class="notification-item">
+            <div class="notification-title">Payment Scheduled</div>
+            <div class="notification-time">AWS payment of $37,500 due tomorrow</div>
+          </div>
+          <div class="notification-item">
+            <div class="notification-title">Vendor Rating Updated</div>
+            <div class="notification-time">Google Cloud rating changed to 4.8</div>
+          </div>
+          <div class="notification-item">
+            <div class="notification-title">New Compliance Requirement</div>
+            <div class="notification-time">SOC 2 audit needed for 3 contracts</div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    // Application state
+    const state = {
+      token: localStorage.getItem('vclm_token'),
+      user: JSON.parse(localStorage.getItem('vclm_user') || 'null'),
+      contracts: [],
+      vendors: [],
+      analytics: null,
+    };
+
+    // API client
+    const API_BASE = 'http://localhost:3000/api';
+
+    const api = {
+      async request(endpoint, options = {}) {
+        const headers = {
+          'Content-Type': 'application/json',
+          ...(state.token && { Authorization: `Bearer ${state.token}` }),
+          ...options.headers,
+        };
+
+        const response = await fetch(`${API_BASE}${endpoint}`, {
+          ...options,
+          headers,
+        });
+
+        if (!response.ok) {
+          throw new Error(`API Error: ${response.statusText}`);
+        }
+
+        return response.json();
+      },
+
+      auth: {
+        login: (email, password) => 
+          api.request('/auth/login', {
+            method: 'POST',
+            body: JSON.stringify({ email, password }),
+          }),
+        register: (data) =>
+          api.request('/auth/register', {
+            method: 'POST',
+            body: JSON.stringify(data),
+          }),
+      },
+
+      contracts: {
+        getAll: () => api.request('/contracts'),
+        create: (data) =>
+          api.request('/contracts', {
+            method: 'POST',
+            body: JSON.stringify(data),
+          }),
+        update: (id, data) =>
+          api.request(`/contracts/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(data),
+          }),
+        delete: (id) =>
+          api.request(`/contracts/${id}`, { method: 'DELETE' }),
+      },
+
+      vendors: {
+        getAll: () => api.request('/vendors'),
+        create: (data) =>
+          api.request('/vendors', {
+            method: 'POST',
+            body: JSON.stringify(data),
+          }),
+      },
+
+      analytics: {
+        getDashboard: () => api.request('/analytics/dashboard'),
+        getSpendingTrends: () => api.request('/analytics/spending-trends'),
+      },
+
+      notifications: {
+        getAll: () => api.request('/notifications'),
+        markRead: (id) =>
+          api.request(`/notifications/${id}/read`, { method: 'PATCH' }),
+      },
+    };
+
+    // Initialize app
+    async function init() {
+      console.log('[VCLM Frontend] Initializing...');
+      
+      if (state.token) {
+        try {
+          state.analytics = await api.analytics.getDashboard();
+          state.contracts = await api.contracts.getAll();
+          console.log('[VCLM Frontend] Dashboard loaded successfully');
+        } catch (error) {
+          console.error('[VCLM Frontend] Error loading data:', error);
+        }
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
