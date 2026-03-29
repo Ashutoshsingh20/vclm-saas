@@ -29,5 +29,5 @@ app.get('/health', (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`[VCLM Server] Running on port ${PORT}`);
+  // console.log(`[VCLM Server] Running on port ${PORT}`);
 });

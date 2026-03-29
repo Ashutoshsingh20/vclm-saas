@@ -49,7 +49,7 @@ router.post('/register', async (req, res) => {
       },
     });
   } catch (error) {
-    res.status(500).json({ error: 'Registration failed' });
+    console.error(error); res.status(500).json({ error: 'Registration failed' });
   }
 });
 
@@ -81,7 +81,7 @@ router.post('/login', async (req, res) => {
       },
     });
   } catch (error) {
-    res.status(500).json({ error: 'Login failed' });
+    console.error(error); res.status(500).json({ error: 'Login failed' });
   }
 });
 
